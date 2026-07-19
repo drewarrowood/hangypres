@@ -61,7 +61,7 @@ func _build() -> void:
 	var top_v := VBoxContainer.new()
 	top_m.add_child(top_v)
 	title_label = Label.new()
-	title_label.text = "YPRES SALIENT  ·  1917"
+	title_label.text = "YPRES SALIENT  ·  1917  ·  MODELS v3"
 	title_label.add_theme_font_size_override("font_size", 22)
 	title_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.55))
 	top_v.add_child(title_label)

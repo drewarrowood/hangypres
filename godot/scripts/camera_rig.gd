@@ -12,12 +12,12 @@ signal unit_clicked(unit, shift: bool)
 @export var pitch_max: float = -20.0
 
 var _cam: Camera3D
-var _distance: float = 52.0
+var _distance: float = 42.0
 var _yaw: float = 0.0
-var _pitch: float = -50.0
+var _pitch: float = -46.0
 var _target_pos: Vector3 = Vector3(0, 0, 10)
 var _smooth_pos: Vector3 = Vector3(0, 0, 10)
-var _smooth_dist: float = 52.0
+var _smooth_dist: float = 42.0
 var _touches: Dictionary = {}
 var _dragging_pan: bool = false
 var _drag_start: Vector2 = Vector2.ZERO

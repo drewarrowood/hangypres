@@ -83,6 +83,7 @@ func _ready() -> void:
 	hud.set_brain_text(ai.export_text())
 	hud.set_ai_status(ai.status_text())
 	hud.push_log("Ypres Salient — mud, wire, and fire. Trenches are life.")
+	hud.push_log("MODELS v3: detailed infantry · tanks · guns · gas · biplanes.")
 	hud.push_log("P self-play · B brain · M music · artillery phase then assault.")
 	if ai.games_played > 0:
 		hud.push_log("Loaded AI brain: %s" % ai.status_text())

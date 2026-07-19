@@ -121,11 +121,35 @@ func _mat(c: Color) -> StandardMaterial3D:
 	return Visuals.mat(c)
 
 
+func _count_meshes(n: Node) -> int:
+	var c := 0
+	if n is MeshInstance3D:
+		c = 1
+	for ch in n.get_children():
+		c += _count_meshes(ch)
+	return c
+
+
 func _build_visual() -> void:
+	# Call static builder on the preloaded script (web-safe).
 	var built: Dictionary = Visuals.build(kind, side, _variant)
-	_visual = built["root"]
+	_visual = built["root"] as Node3D
+	if _visual == null:
+		push_error("YpresUnit: visual root missing for %s" % kind)
+		_visual = Node3D.new()
 	add_child(_visual)
-	var limbs: Dictionary = built["limbs"]
+	# RTS camera is high — scale models so helmets/tracks/wings actually read
+	var sc := 1.55
+	if kind == "tank":
+		sc = 1.7
+	elif kind == "biplane":
+		sc = 1.65
+	elif kind == "artillery":
+		sc = 1.5
+	elif kind == "mg":
+		sc = 1.45
+	_visual.scale = Vector3(sc, sc, sc)
+	var limbs: Dictionary = built.get("limbs", {})
 	_leg_l = limbs.get("leg_l")
 	_leg_r = limbs.get("leg_r")
 	_arm_l = limbs.get("arm_l")
@@ -133,6 +157,10 @@ func _build_visual() -> void:
 	_prop = limbs.get("prop")
 	_tracks = limbs.get("tracks")
 	_barrel = limbs.get("barrel")
+	# Fail-loud if detailed mesh tree did not attach (old box pack / broken export)
+	var meshes := _count_meshes(_visual)
+	if meshes < 8:
+		push_warning("YpresUnit %s only has %d meshes — expected detailed model" % [kind, meshes])
 
 	# muzzle flash (hidden)
 	_muzzle_flash = MeshInstance3D.new()

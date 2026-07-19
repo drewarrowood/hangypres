@@ -56,30 +56,33 @@ static func sph(r: float) -> SphereMesh:
 
 
 static func palette(side: String) -> Dictionary:
+	## High-contrast khaki vs feldgrau so sides read at RTS camera height.
 	if side == "allies":
 		return {
-			"tunic": Color(0.52, 0.48, 0.30),
-			"tunic2": Color(0.42, 0.40, 0.24),
-			"puttee": Color(0.38, 0.34, 0.22),
-			"boot": Color(0.18, 0.14, 0.10),
-			"helmet": Color(0.32, 0.34, 0.22),
-			"skin": Color(0.78, 0.62, 0.48),
-			"metal": Color(0.35, 0.35, 0.32),
-			"wood": Color(0.32, 0.22, 0.12),
-			"webbing": Color(0.55, 0.48, 0.32),
-			"accent": Color(0.55, 0.12, 0.12),
+			"tunic": Color(0.62, 0.56, 0.32),
+			"tunic2": Color(0.48, 0.44, 0.24),
+			"puttee": Color(0.42, 0.38, 0.24),
+			"boot": Color(0.14, 0.10, 0.08),
+			"helmet": Color(0.38, 0.42, 0.26),
+			"skin": Color(0.85, 0.68, 0.52),
+			"metal": Color(0.42, 0.42, 0.38),
+			"wood": Color(0.38, 0.26, 0.14),
+			"webbing": Color(0.62, 0.55, 0.35),
+			"accent": Color(0.75, 0.12, 0.12),
+			"flag": Color(0.15, 0.28, 0.65),
 		}
 	return {
-		"tunic": Color(0.34, 0.40, 0.34),
-		"tunic2": Color(0.28, 0.34, 0.28),
-		"puttee": Color(0.30, 0.32, 0.28),
-		"boot": Color(0.16, 0.14, 0.12),
-		"helmet": Color(0.30, 0.36, 0.28),
-		"skin": Color(0.76, 0.60, 0.46),
-		"metal": Color(0.32, 0.32, 0.30),
-		"wood": Color(0.28, 0.20, 0.12),
-		"webbing": Color(0.40, 0.38, 0.30),
-		"accent": Color(0.55, 0.45, 0.15),
+		"tunic": Color(0.32, 0.42, 0.34),
+		"tunic2": Color(0.24, 0.34, 0.28),
+		"puttee": Color(0.28, 0.32, 0.26),
+		"boot": Color(0.12, 0.11, 0.09),
+		"helmet": Color(0.28, 0.38, 0.28),
+		"skin": Color(0.82, 0.64, 0.48),
+		"metal": Color(0.36, 0.36, 0.34),
+		"wood": Color(0.30, 0.20, 0.12),
+		"webbing": Color(0.42, 0.40, 0.30),
+		"accent": Color(0.75, 0.62, 0.12),
+		"flag": Color(0.55, 0.12, 0.12),
 	}
 
 
@@ -112,7 +115,25 @@ static func build(kind: String, side: String, variant: float = 0.5) -> Dictionar
 			_build_soldier(root, p, limbs, false, true)
 		_:
 			_build_soldier(root, p, limbs, false, false)
+	# Faction marker flag so new detailed pack is unmistakable vs old box units
+	_add_faction_marker(root, p, kind)
 	return {"root": root, "limbs": limbs}
+
+
+static func _add_faction_marker(root: Node3D, p: Dictionary, kind: String) -> void:
+	var flag_m := mat(p.get("flag", p["accent"]), 0.55, 0.1, 0.15)
+	var pole_m := mat(p["wood"], 0.85)
+	var y := 2.05
+	if kind == "tank":
+		y = 2.55
+	elif kind == "biplane":
+		y = 0.85
+	elif kind == "artillery":
+		y = 1.75
+	elif kind == "mg":
+		y = 1.35
+	part(root, cyl(0.025, 0.025, 0.55), Vector3(0.35, y - 0.15, 0), pole_m)
+	part(root, box(0.32, 0.2, 0.04), Vector3(0.52, y + 0.05, 0), flag_m)
 
 
 static func _build_soldier(root: Node3D, p: Dictionary, limbs: Dictionary, is_gas: bool, is_officer: bool) -> void:
