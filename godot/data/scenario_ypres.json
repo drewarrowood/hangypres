@@ -1,0 +1,60 @@
+{
+  "title": "Ypres Salient",
+  "year": "1917",
+  "subtitle": "Mud, wire, and fire — break the trench line before the rain wins",
+  "player_side": "allies",
+  "briefing": "Flanders, late 1917. The Salient is a graveyard of craters and wire. Allied khaki holds the southern trench system; feldgrau holds the north. No-man's-land is open murder for infantry — use artillery to suppress, tanks to crush wire, gas when the wind favors you, and biplanes to strafe the fire-steps. Take the enemy support trench and hold it, or shatter their fighting strength.",
+  "map": {
+    "size": 180,
+    "half_x": 55,
+    "nml_z_min": -14,
+    "nml_z_max": 14,
+    "allies_front_z": 18,
+    "allies_support_z": 28,
+    "allies_reserve_z": 40,
+    "german_front_z": -18,
+    "german_support_z": -28,
+    "german_reserve_z": -40,
+    "wind": [0.35, 0, -0.15]
+  },
+  "phases": {
+    "bombard_seconds": 22,
+    "assault_seconds": 18
+  },
+  "victory": {
+    "hold_enemy_trench_seconds": 24,
+    "enemy_strength_collapse": 0.30,
+    "time_limit_seconds": 720
+  },
+  "allies": {
+    "units": [
+      {"kind": "officer", "count": 1, "offset": [0, 36], "name": "Brigade HQ", "formation": "line"},
+      {"kind": "infantry", "count": 14, "offset": [-16, 18], "formation": "line"},
+      {"kind": "infantry", "count": 14, "offset": [16, 18], "formation": "line"},
+      {"kind": "infantry", "count": 10, "offset": [0, 28], "formation": "line"},
+      {"kind": "mg", "count": 3, "offset": [-22, 17], "formation": "line"},
+      {"kind": "mg", "count": 3, "offset": [22, 17], "formation": "line"},
+      {"kind": "artillery", "count": 3, "offset": [-8, 42], "formation": "line"},
+      {"kind": "artillery", "count": 2, "offset": [10, 44], "formation": "line"},
+      {"kind": "tank", "count": 3, "offset": [-6, 32], "formation": "line"},
+      {"kind": "tank", "count": 2, "offset": [8, 33], "formation": "line"},
+      {"kind": "gas", "count": 2, "offset": [0, 38], "formation": "line"},
+      {"kind": "biplane", "count": 2, "offset": [-20, 50], "formation": "line"}
+    ]
+  },
+  "german": {
+    "units": [
+      {"kind": "officer", "count": 1, "offset": [0, -36], "name": "Regimentsstab", "formation": "line"},
+      {"kind": "infantry", "count": 14, "offset": [-16, -18], "formation": "line"},
+      {"kind": "infantry", "count": 14, "offset": [16, -18], "formation": "line"},
+      {"kind": "infantry", "count": 10, "offset": [0, -28], "formation": "line"},
+      {"kind": "mg", "count": 4, "offset": [-20, -17], "formation": "line"},
+      {"kind": "mg", "count": 3, "offset": [20, -17], "formation": "line"},
+      {"kind": "artillery", "count": 3, "offset": [-10, -44], "formation": "line"},
+      {"kind": "artillery", "count": 2, "offset": [12, -42], "formation": "line"},
+      {"kind": "tank", "count": 2, "offset": [0, -32], "formation": "line"},
+      {"kind": "gas", "count": 2, "offset": [4, -38], "formation": "line"},
+      {"kind": "biplane", "count": 2, "offset": [18, -50], "formation": "line"}
+    ]
+  }
+}

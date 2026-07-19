@@ -1,0 +1,8 @@
+{
+  "magic": "HANG_YPRES_BRAIN_V1",
+  "games_played": 0,
+  "wins": {"allies": 0, "german": 0},
+  "losses": {"allies": 0, "german": 0},
+  "weights": {},
+  "epsilon": 0.22
+}
