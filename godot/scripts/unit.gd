@@ -48,8 +48,18 @@ var _hp_bar: MeshInstance3D
 var _cry_label: Label3D
 var _cry_timer: float = 0.0
 var _prop: Node3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _arm_l: Node3D
+var _arm_r: Node3D
+var _tracks: Node3D
+var _barrel: Node3D
+var _variant: float = 0.5
+var _muzzle_flash: MeshInstance3D
+var _muzzle_t: float = 0.0
 
 const Defs = preload("res://scripts/unit_defs.gd")
+const Visuals = preload("res://scripts/unit_visuals.gd")
 
 
 func setup(p_side: String, p_kind: String, pos: Vector3, p_name: String = "") -> void:
@@ -75,12 +85,20 @@ func setup(p_side: String, p_kind: String, pos: Vector3, p_name: String = "") ->
 	gas_radius = float(def.get("gas_radius", 0.0))
 	_spawn_pos = pos
 	_anim_t = randf() * TAU
+	_variant = randf()
 	_build_visual()
 	collision_layer = 2
 	collision_mask = 1 | 2
 	if flying:
 		collision_mask = 0
 		collision_layer = 0
+	# physics body
+	var col := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = radius
+	col.shape = shape
+	col.position.y = radius if not flying else 0.0
+	add_child(col)
 
 
 func place(pos: Vector3) -> void:
@@ -99,106 +117,77 @@ func _enter_tree() -> void:
 		global_position.y = fly_height
 
 
-func _side_color() -> Color:
-	return Color(0.55, 0.52, 0.32) if side == "allies" else Color(0.35, 0.42, 0.36)
-
-
-func _accent() -> Color:
-	return Color(0.25, 0.35, 0.22) if side == "allies" else Color(0.28, 0.3, 0.28)
-
-
 func _mat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 0.85
-	return m
-
-
-func _part(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material, scale := Vector3.ONE) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.scale = scale
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+	return Visuals.mat(c)
 
 
 func _build_visual() -> void:
-	_visual = Node3D.new()
+	var built: Dictionary = Visuals.build(kind, side, _variant)
+	_visual = built["root"]
 	add_child(_visual)
-	var body_c := _side_color()
-	var acc := _accent()
-	match kind:
-		"tank":
-			_part(_visual, _boxm(2.8, 1.1, 1.6), Vector3(0, 0.7, 0), _mat(body_c.darkened(0.1)))
-			_part(_visual, _boxm(1.4, 0.7, 1.2), Vector3(0, 1.4, 0.1), _mat(acc))
-			_part(_visual, _boxm(1.8, 0.25, 0.25), Vector3(0.9, 1.35, 0.2), _mat(Color(0.2, 0.2, 0.18)))
-			# tracks
-			_part(_visual, _boxm(2.6, 0.55, 0.4), Vector3(0, 0.35, 0.85), _mat(Color(0.15, 0.15, 0.12)))
-			_part(_visual, _boxm(2.6, 0.55, 0.4), Vector3(0, 0.35, -0.85), _mat(Color(0.15, 0.15, 0.12)))
-		"artillery":
-			_part(_visual, _boxm(1.6, 0.7, 1.0), Vector3(0, 0.45, 0), _mat(body_c))
-			_part(_visual, _boxm(2.2, 0.28, 0.28), Vector3(0.6, 0.85, 0), _mat(Color(0.18, 0.18, 0.15)))
-			_part(_visual, _boxm(0.35, 0.9, 0.15), Vector3(-0.6, 0.5, 0.45), _mat(acc))
-			_part(_visual, _boxm(0.35, 0.9, 0.15), Vector3(-0.6, 0.5, -0.45), _mat(acc))
-		"mg":
-			_part(_visual, _boxm(0.7, 0.9, 0.7), Vector3(0, 0.55, 0), _mat(body_c))
-			_part(_visual, _boxm(1.3, 0.12, 0.12), Vector3(0.5, 0.85, 0), _mat(Color(0.2, 0.2, 0.18)))
-			_part(_visual, _boxm(0.9, 0.25, 0.9), Vector3(0, 0.15, 0), _mat(Color(0.3, 0.28, 0.2)))
-		"biplane":
-			_part(_visual, _boxm(1.8, 0.35, 0.5), Vector3(0, 0, 0), _mat(body_c.lightened(0.1)))
-			_part(_visual, _boxm(3.2, 0.08, 0.55), Vector3(0, 0.25, 0), _mat(Color(0.4, 0.38, 0.32)))
-			_part(_visual, _boxm(3.0, 0.08, 0.5), Vector3(0, -0.2, 0), _mat(Color(0.38, 0.36, 0.3)))
-			_part(_visual, _boxm(0.08, 0.7, 0.9), Vector3(-0.8, 0.15, 0), _mat(acc))
-			_prop = Node3D.new()
-			_visual.add_child(_prop)
-			_part(_prop, _boxm(0.08, 1.2, 0.12), Vector3(1.0, 0, 0), _mat(Color(0.25, 0.22, 0.18)))
-		"gas":
-			_part(_visual, _boxm(0.7, 1.2, 0.55), Vector3(0, 0.7, 0), _mat(body_c))
-			_part(_visual, _boxm(0.5, 0.6, 0.5), Vector3(0.35, 0.55, 0), _mat(Color(0.45, 0.5, 0.25)))
-			_part(_visual, _boxm(0.45, 0.25, 0.45), Vector3(0, 1.35, 0), _mat(Color(0.2, 0.2, 0.18))) # mask
-		"officer":
-			_part(_visual, _boxm(0.7, 1.4, 0.55), Vector3(0, 0.8, 0), _mat(body_c.lightened(0.08)))
-			_part(_visual, _boxm(0.55, 0.2, 0.55), Vector3(0, 1.55, 0), _mat(Color(0.15, 0.15, 0.12)))
-			_part(_visual, _boxm(0.15, 0.9, 0.15), Vector3(0.35, 0.9, 0), _mat(Color(0.4, 0.35, 0.2)))
-		_:
-			_part(_visual, _boxm(0.65, 1.25, 0.5), Vector3(0, 0.75, 0), _mat(body_c))
-			_part(_visual, _boxm(0.5, 0.22, 0.5), Vector3(0, 1.45, 0), _mat(acc))
-			_part(_visual, _boxm(0.12, 0.9, 0.12), Vector3(0.35, 0.85, 0.1), _mat(Color(0.2, 0.18, 0.15)))
+	var limbs: Dictionary = built["limbs"]
+	_leg_l = limbs.get("leg_l")
+	_leg_r = limbs.get("leg_r")
+	_arm_l = limbs.get("arm_l")
+	_arm_r = limbs.get("arm_r")
+	_prop = limbs.get("prop")
+	_tracks = limbs.get("tracks")
+	_barrel = limbs.get("barrel")
+
+	# muzzle flash (hidden)
+	_muzzle_flash = MeshInstance3D.new()
+	var flash := SphereMesh.new()
+	flash.radius = 0.18
+	_muzzle_flash.mesh = flash
+	var fm := Visuals.mat(Color(1.0, 0.85, 0.35), 0.3, 0.0, 2.5)
+	_muzzle_flash.material_override = fm
+	_muzzle_flash.visible = false
+	_muzzle_flash.position = Vector3(0.6, 1.2, 0) if kind != "biplane" else Vector3(0.8, 0.2, 0)
+	if kind == "tank":
+		_muzzle_flash.position = Vector3(1.2, 1.05, 1.0)
+	elif kind == "artillery":
+		_muzzle_flash.position = Vector3(2.2, 1.1, 0)
+	elif kind == "mg":
+		_muzzle_flash.position = Vector3(0.9, 0.9, 0)
+	_visual.add_child(_muzzle_flash)
 
 	_select_ring = MeshInstance3D.new()
 	var tor := TorusMesh.new()
 	tor.inner_radius = radius + 0.15
-	tor.outer_radius = radius + 0.35
+	tor.outer_radius = radius + 0.4
 	_select_ring.mesh = tor
 	_select_ring.position = Vector3(0, 0.05, 0)
-	_select_ring.material_override = _mat(Color(0.95, 0.85, 0.3, 0.8))
+	var rm := Visuals.mat(Color(0.95, 0.85, 0.3, 0.85), 0.4)
+	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_select_ring.material_override = rm
 	_select_ring.visible = false
 	add_child(_select_ring)
 
 	_hp_bar = MeshInstance3D.new()
 	var bar := BoxMesh.new()
-	bar.size = Vector3(1.2, 0.1, 0.1)
+	bar.size = Vector3(1.25, 0.09, 0.09)
 	_hp_bar.mesh = bar
-	_hp_bar.position = Vector3(0, 2.1 if not flying else 1.2, 0)
-	_hp_bar.material_override = _mat(Color(0.3, 0.75, 0.3))
+	var hp_y := 2.15
+	if flying:
+		hp_y = 1.1
+	elif kind == "tank":
+		hp_y = 2.45
+	elif kind == "artillery":
+		hp_y = 1.85
+	_hp_bar.position = Vector3(0, hp_y, 0)
+	_hp_bar.material_override = Visuals.mat(Color(0.3, 0.75, 0.3))
 	add_child(_hp_bar)
 
 	_cry_label = Label3D.new()
 	_cry_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_cry_label.font_size = 28
-	_cry_label.modulate = Color(0.95, 0.9, 0.75)
-	_cry_label.position = Vector3(0, 2.6 if not flying else 1.8, 0)
+	_cry_label.font_size = 32
+	_cry_label.modulate = Color(0.98, 0.92, 0.7) if side == "allies" else Color(0.85, 0.95, 0.8)
+	_cry_label.outline_modulate = Color(0.05, 0.05, 0.04)
+	_cry_label.position = Vector3(0, hp_y + 0.45, 0)
 	_cry_label.visible = false
-	_cry_label.outline_size = 8
+	_cry_label.outline_size = 10
+	_cry_label.no_depth_test = true
 	add_child(_cry_label)
-
-
-func _boxm(x: float, y: float, z: float) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = Vector3(x, y, z)
-	return b
 
 
 func set_selected(on: bool) -> void:
@@ -390,9 +379,8 @@ func _physics_process(delta: float) -> void:
 		global_position = battlefield.clamp_pos(global_position)
 
 	_moving = Vector2(velocity.x, velocity.z).length() > 0.35
-	_anim_t += delta * (9.0 if _moving else 2.5)
-	if _visual:
-		_visual.position.y = absf(sin(_anim_t * 2.0)) * (0.04 if _moving else 0.01)
+	_anim_t += delta * (10.0 if _moving else 2.8)
+	_animate_limbs(delta)
 
 	var face := _vel_smooth
 	if order == "attack" and attack_target and is_instance_valid(attack_target):
@@ -404,10 +392,61 @@ func _physics_process(delta: float) -> void:
 		rotation.z = 0.0
 
 
+func _animate_limbs(delta: float) -> void:
+	if _muzzle_t > 0.0:
+		_muzzle_t -= delta
+		if _muzzle_flash:
+			_muzzle_flash.visible = _muzzle_t > 0.0
+			_muzzle_flash.scale = Vector3.ONE * (0.6 + _muzzle_t * 4.0)
+	elif _muzzle_flash:
+		_muzzle_flash.visible = false
+	if kind == "tank":
+		if _tracks and _moving:
+			_tracks.rotate_z(delta * 2.5 * signf(_vel_smooth.length()))
+		if _visual:
+			_visual.position.y = absf(sin(_anim_t * 1.2)) * (0.03 if _moving else 0.01)
+		return
+	if kind == "artillery" or kind == "mg":
+		if _barrel and attack_target and is_instance_valid(attack_target):
+			var to: Vector3 = attack_target.global_position - global_position
+			to.y = 0.0
+			if to.length() > 0.2:
+				# subtle aim
+				pass
+		return
+	# infantry limbs
+	var swing := sin(_anim_t) * (0.65 if _moving else 0.06)
+	if _leg_l:
+		_leg_l.rotation.x = swing
+	if _leg_r:
+		_leg_r.rotation.x = -swing
+	if _arm_l:
+		_arm_l.rotation.x = -swing * 0.55
+	if _arm_r:
+		_arm_r.rotation.x = swing * 0.45 if _moving else -0.15
+	if _visual:
+		_visual.position.y = absf(sin(_anim_t * 2.0)) * (0.035 if _moving else 0.01)
+
+
+func _flash_muzzle() -> void:
+	_muzzle_t = 0.08
+	if _muzzle_flash:
+		_muzzle_flash.visible = true
+
+
 func _fly_process(delta: float) -> void:
 	_anim_t += delta * 12.0
+	if _muzzle_t > 0.0:
+		_muzzle_t -= delta
+		if _muzzle_flash:
+			_muzzle_flash.visible = _muzzle_t > 0.0
+	elif _muzzle_flash:
+		_muzzle_flash.visible = false
 	if _prop:
-		_prop.rotate_x(delta * 28.0)
+		_prop.rotate_x(delta * 32.0)
+	if _visual:
+		_visual.position.y = sin(_anim_t * 0.8) * 0.08
+		_visual.rotation.z = sin(_anim_t * 0.5) * 0.04
 	# patrol / attack orbit
 	if order == "idle" or order == "hold":
 		move_target = Vector3(sin(_anim_t * 0.15) * 40.0, fly_height, cos(_anim_t * 0.12) * 25.0 + (12.0 if side == "allies" else -12.0))
@@ -479,13 +518,17 @@ func _try_fire(target) -> void:
 	if kind == "gas":
 		_release_gas(target.global_position)
 		return
+	_flash_muzzle()
 	fired.emit(self, target, projectile_kind)
 	var am = _audio()
 	if am:
 		am.play_fire(kind)
+		# more speech during fight
+		var cry_chance := 0.32 if kind in ["infantry", "officer"] else 0.18
 		var cry_t: String = am.random_cry(side)
-		if cry_t != "" and randf() < 0.25:
+		if cry_t != "" and randf() < cry_chance:
 			show_cry(cry_t)
+			am.play_speech(side, cry_t)
 	var dmg := damage * randf_range(0.85, 1.15)
 	if kind == "artillery":
 		_shell_impact(target.global_position, dmg)
@@ -528,4 +571,6 @@ func _release_gas(aim: Vector3) -> void:
 	var am = _audio()
 	if am:
 		am.play_gas()
-		show_cry("Gas! Gas!" if side == "allies" else "Gasangriff!")
+		var gline := "Gas! Gas!" if side == "allies" else "Gasangriff!"
+		show_cry(gline)
+		am.play_speech(side, gline)
